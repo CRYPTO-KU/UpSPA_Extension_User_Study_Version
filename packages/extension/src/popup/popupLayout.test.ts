@@ -29,8 +29,8 @@ describe('popup and side-panel layout', () => {
     const start = source.indexOf('async function prepareWebsitePasswordUpdate');
     const end = source.indexOf('async function resumePendingFill', start);
     const updateFlow = source.slice(start, end);
-    expect(html).toContain('Current website password');
-    expect(html).toContain('Update saved password');
+    expect(html).toContain('Current Password');
+    expect(source).toContain("'Update saved password'");
     expect(updateFlow).toContain('prepareSecretUpdateForSite(');
     expect(updateFlow).toContain('currentWebsitePassword,');
     expect(updateFlow).toContain('commitSecretUpdateForSite');
@@ -80,15 +80,26 @@ describe('popup and side-panel layout', () => {
       'detailsCancel',
       'settingsCancel',
       'cancelOperation',
+      'secretSummaryCancel',
       'masterUpdateCancel',
-      'masterNewCancel',
-      'masterChecklistCancel',
     ]) {
       expect(html).toMatch(new RegExp(`<button id="${id}"[^>]*data-cancel-action="true"`));
       expect(source).toContain(`('${id}').addEventListener('click', () => void requestCancellation())`);
     }
     expect(source).toContain("button.disabled = button.dataset.cancelAction !== 'true'");
     expect(source).toContain('operationVersion += 1');
+  });
+
+  it('integrates the Figma update flows without replacing protocol operations', () => {
+    expect(html).toContain('data-figma-node="349:1905"');
+    expect(html).toContain('screen-secret-update-summary');
+    expect(html).toContain('/assets/upspa-update/master-update.svg');
+    expect(html).toContain('/assets/upspa-update/secret-header.svg');
+    expect(html).toContain('id="masterCurrentPassword"');
+    expect(html).toContain('id="masterNewPassword"');
+    expect(html).toContain('id="masterNewPasswordConfirm"');
+    expect(source).toContain("saveFlow('website-password-update', 'summary'");
+    expect(source).toContain('passwordUpdateDirect(currentPassword, newMasterPassword)');
   });
 
   it('returns cancellation to the dashboard without recreating a page-driven flow', () => {

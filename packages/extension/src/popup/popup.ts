@@ -71,7 +71,6 @@ import {
 type PickerMode = 'sign-in' | 'website-password-update' | 'dashboard';
 type PendingRegistration = PendingRegistrationSessionWithSecrets;
 type ContentFillSuccess = Extract<ContentFillResponse, { ok: true }>;
-type MasterUpdateState = { currentPassword: string; newPassword?: string };
 
 const SETUP_RETURN_URL_KEY = 'upspa_setup_return_url';
 
@@ -106,11 +105,24 @@ const masterAuthPasswordFieldEl = byId<HTMLLabelElement>('masterAuthPasswordFiel
 const masterAuthPasswordEl = byId<HTMLInputElement>('masterAuthPassword');
 const settingsTitleEl = byId<HTMLHeadingElement>('settingsTitle');
 const settingsDescriptionEl = byId<HTMLParagraphElement>('settingsDescription');
+const updateAccountCardEl = byId<HTMLDivElement>('updateAccountCard');
+const updateAccountLogoEl = byId<HTMLSpanElement>('updateAccountLogo');
+const updateAccountSiteEl = byId<HTMLElement>('updateAccountSite');
+const updateAccountEmailEl = byId<HTMLElement>('updateAccountEmail');
+const secretSummaryLogoEl = byId<HTMLSpanElement>('secretSummaryLogo');
+const secretSummarySiteEl = byId<HTMLElement>('secretSummarySite');
+const secretSummaryEmailEl = byId<HTMLElement>('secretSummaryEmail');
+const secretUpdateSuccessCardEl = byId<HTMLDivElement>('secretUpdateSuccessCard');
+const secretSuccessLogoEl = byId<HTMLSpanElement>('secretSuccessLogo');
+const secretSuccessSiteEl = byId<HTMLElement>('secretSuccessSite');
+const secretSuccessEmailEl = byId<HTMLElement>('secretSuccessEmail');
 const policyCardEl = byId<HTMLDivElement>('policyCard');
 const settingsMasterFieldEl = byId<HTMLLabelElement>('settingsMasterField');
 const settingsMasterPasswordEl = byId<HTMLInputElement>('settingsMasterPassword');
+const settingsMasterValidationEl = byId<HTMLElement>('settingsMasterValidation');
 const existingPasswordFieldEl = byId<HTMLLabelElement>('existingPasswordField');
 const existingWebsitePasswordEl = byId<HTMLInputElement>('existingWebsitePassword');
+const existingPasswordValidationEl = byId<HTMLElement>('existingPasswordValidation');
 const candidateFieldEl = byId<HTMLLabelElement>('candidateField');
 const candidatePasswordEl = byId<HTMLInputElement>('candidatePassword');
 const settingsSubmitButton = byId<HTMLButtonElement>('settingsSubmit');
@@ -138,9 +150,11 @@ const masterCurrentPasswordFieldEl = byId<HTMLLabelElement>('masterCurrentPasswo
 const masterCurrentPasswordEl = byId<HTMLInputElement>('masterCurrentPassword');
 const masterNewPasswordEl = byId<HTMLInputElement>('masterNewPassword');
 const masterNewPasswordConfirmEl = byId<HTMLInputElement>('masterNewPasswordConfirm');
-const masterChecklistPersonalEl = byId<HTMLInputElement>('masterChecklistPersonal');
-const masterChecklistUniqueEl = byId<HTMLInputElement>('masterChecklistUnique');
 const masterChecklistSafeEl = byId<HTMLInputElement>('masterChecklistSafe');
+const masterCurrentValidationEl = byId<HTMLElement>('masterCurrentValidation');
+const masterPasswordRequirementEl = byId<HTMLElement>('masterPasswordRequirement');
+const masterConfirmValidationEl = byId<HTMLElement>('masterConfirmValidation');
+const verifyMasterPasswordButton = byId<HTMLButtonElement>('verifyMasterPassword');
 
 let activeTabId: number | undefined;
 let activeOrigin = '';
@@ -154,7 +168,6 @@ let currentFlow: FlowSession | undefined;
 let pickerMode: PickerMode = 'dashboard';
 let currentEncoderCounter = 0;
 let transientMasterPassword = '';
-let masterUpdateState: MasterUpdateState | undefined;
 let isBusy = false;
 let isCancelling = false;
 let operationVersion = 0;
@@ -176,6 +189,7 @@ const WORKFLOW_SCREENS = new Set<PrototypeScreen>([
   'account-picker',
   'add-account-choice',
   'site-account-details',
+  'secret-update-summary',
   'site-password-settings',
   'waiting-confirmation',
   'operation-success',
@@ -666,9 +680,18 @@ async function openLoginForAccount(accountId: string, operation?: number): Promi
 
 async function openSecretUpdateForAccount(accountId: string, operation?: number): Promise<void> {
   requireActiveSite();
-  await saveFlow('website-password-update', 'password-settings', accountId, undefined, operation);
+  await saveFlow('website-password-update', 'summary', accountId, undefined, operation);
   if (operation !== undefined) assertOperationActive(operation);
-  showSettings('website-password-update');
+  populateUpdateAccount(secretSummaryLogoEl, secretSummarySiteEl, secretSummaryEmailEl);
+  showScreen('secret-update-summary');
+}
+
+function populateUpdateAccount(logo: HTMLElement, siteName: HTMLElement, accountName: HTMLElement): void {
+  const site = requireActiveSite();
+  const account = selectedAccount();
+  logo.textContent = site.label.slice(0, 1).toUpperCase();
+  siteName.textContent = site.label;
+  accountName.textContent = account?.email || account?.username || account?.accountId || selectedAccountId();
 }
 
 function showDetails(kind: 'website-signup' | 'import-existing-account'): void {
@@ -699,6 +722,11 @@ function showSettings(kind: 'website-signup' | 'import-existing-account' | 'webs
   candidateFieldEl.classList.add('hidden');
   const isImport = kind === 'import-existing-account';
   const isUpdate = kind === 'website-password-update';
+  appEl.dataset.flowMode = isUpdate ? 'secret-update' : kind;
+  updateAccountCardEl.classList.toggle('hidden', !isUpdate);
+  if (isUpdate) populateUpdateAccount(updateAccountLogoEl, updateAccountSiteEl, updateAccountEmailEl);
+  settingsMasterValidationEl.classList.add('hidden');
+  existingPasswordValidationEl.classList.add('hidden');
   policyCardEl.classList.toggle('hidden', isImport || isUpdate);
   generateCandidateButton.classList.toggle('hidden', isImport || isUpdate);
   existingPasswordFieldEl.classList.toggle('hidden', !isImport && !isUpdate);
@@ -731,9 +759,11 @@ function showWaiting(): void {
   showScreen('waiting-confirmation');
 }
 
-function showSuccess(title: string, description: string): void {
+function showSuccess(title: string, description: string, mode?: 'secret-update'): void {
   successTitleEl.textContent = title;
   successDescriptionEl.textContent = description;
+  secretUpdateSuccessCardEl.classList.toggle('hidden', mode !== 'secret-update');
+  if (mode === 'secret-update') populateUpdateAccount(secretSuccessLogoEl, secretSuccessSiteEl, secretSuccessEmailEl);
   showScreen('operation-success');
 }
 
@@ -1013,14 +1043,31 @@ async function prepareWebsitePasswordUpdate(operation: number): Promise<void> {
   if (!masterPassword) throw new Error('Enter your master password.');
   const currentWebsitePassword = existingWebsitePasswordEl.value;
   if (!currentWebsitePassword) throw new Error('Enter the current website password.');
-  existingWebsitePasswordEl.value = '';
   await emit({ type: 'USER_REQUESTED_WEBSITE_RECORD_REFRESH', source: 'popup', siteId: site.id, accountId });
-  const prepared = await prepareSecretUpdateForSite(
-    makeLsj(activeCredentialOrigin, accountId),
-    masterPassword,
-    currentWebsitePassword,
-    account.uid,
-  );
+  settingsMasterValidationEl.classList.add('hidden');
+  existingPasswordValidationEl.classList.add('hidden');
+  try {
+    await authenticateForSite(makeLsj(activeCredentialOrigin, accountId), masterPassword, account.uid);
+    settingsMasterValidationEl.textContent = 'Master password verified';
+    settingsMasterValidationEl.className = 'field-validation valid';
+  } catch {
+    settingsMasterValidationEl.textContent = 'Incorrect master password';
+    settingsMasterValidationEl.className = 'field-validation invalid';
+    throw new Error('Check your master password and try again.');
+  }
+  let prepared;
+  try {
+    prepared = await prepareSecretUpdateForSite(
+      makeLsj(activeCredentialOrigin, accountId),
+      masterPassword,
+      currentWebsitePassword,
+      account.uid,
+    );
+  } catch {
+    existingPasswordValidationEl.textContent = 'Incorrect current password';
+    existingPasswordValidationEl.className = 'field-validation invalid';
+    throw new Error('Check the current website password and try again.');
+  }
   assertOperationActive(operation);
   await unlockWithMasterPassword(masterPassword);
   assertOperationActive(operation);
@@ -1043,6 +1090,7 @@ async function prepareWebsitePasswordUpdate(operation: number): Promise<void> {
   showSuccess(
     'Saved password updated',
     `UpSPA will use this password the next time you sign in to ${activeSite?.label ?? 'this website'}. The website was not changed.`,
+    'secret-update',
   );
 }
 
@@ -1111,77 +1159,64 @@ async function beginMasterPasswordUpdate(operation: number): Promise<void> {
   await emit({ type: 'USER_REQUESTED_MASTER_PASSWORD_UPDATE', source: 'popup' });
   assertOperationActive(operation);
   await saveFlow('master-password-update', 'verify-current', undefined, undefined, operation);
-  masterUpdateState = undefined;
   masterCurrentPasswordEl.value = '';
-  masterCurrentPasswordFieldEl.classList.toggle('hidden', Boolean(transientMasterPassword));
+  masterNewPasswordEl.value = '';
+  masterNewPasswordConfirmEl.value = '';
+  masterChecklistSafeEl.checked = false;
+  masterCurrentPasswordFieldEl.classList.remove('hidden');
+  updateMasterPasswordControls();
   showScreen('master-password-current');
-  setStatus(transientMasterPassword
-    ? 'The extension session is already unlocked. Continue to choose a new master password.'
-    : 'Verify your current master password to continue.');
+  setStatus('Enter your current password and choose a new master password.');
 }
 
 async function verifyMasterPassword(operation: number): Promise<void> {
-  const currentPassword = masterCurrentPasswordEl.value || transientMasterPassword;
+  const currentPassword = masterCurrentPasswordEl.value;
+  const newMasterPassword = masterNewPasswordEl.value;
   if (!currentPassword) throw new Error('Enter your current master password.');
+  if (!meetsMasterPasswordLength(newMasterPassword)) throw new Error(`Choose a master password with at least ${MIN_MASTER_PASSWORD_LENGTH} characters.`);
+  if (newMasterPassword !== masterNewPasswordConfirmEl.value) throw new Error('The new master password fields do not match.');
+  if (newMasterPassword === currentPassword) throw new Error('Choose a different master password.');
+  if (!masterChecklistSafeEl.checked) throw new Error('Confirm that you have memorized the new master password.');
   const accounts = await getAllSiteAccounts();
   const verificationAccount = accounts.find((account) => Boolean(account.origin && account.accountId));
   if (!verificationAccount?.origin) {
     throw new Error('Add at least one website account before updating the master password so UpSPA can verify it.');
   }
-  await authenticateForSite(
-    makeLsj(verificationAccount.origin, verificationAccount.accountId),
-    currentPassword,
-    verificationAccount.uid,
-  );
-  assertOperationActive(operation);
-  await unlockWithMasterPassword(currentPassword);
-  assertOperationActive(operation);
-  masterUpdateState = { currentPassword };
-  await advanceFlow('new-password', {}, operation);
-  masterCurrentPasswordEl.value = '';
-  showScreen('master-password-new');
-}
-
-async function continueMasterPasswordUpdate(operation: number): Promise<void> {
-  if (!masterUpdateState) throw new Error('Verify your current master password again.');
-  const nextPassword = masterNewPasswordEl.value;
-  if (!meetsMasterPasswordLength(nextPassword)) {
-    throw new Error(`Choose a master password with at least ${MIN_MASTER_PASSWORD_LENGTH} characters.`);
+  try {
+    await authenticateForSite(makeLsj(verificationAccount.origin, verificationAccount.accountId), currentPassword, verificationAccount.uid);
+    masterCurrentValidationEl.textContent = 'Current master password verified';
+    masterCurrentValidationEl.className = 'field-validation valid';
+  } catch {
+    masterCurrentValidationEl.textContent = 'Incorrect current master password';
+    masterCurrentValidationEl.className = 'field-validation invalid';
+    throw new Error('Check your current master password and try again.');
   }
-  if (nextPassword !== masterNewPasswordConfirmEl.value) throw new Error('The new master password fields do not match.');
-  if (nextPassword === masterUpdateState.currentPassword) throw new Error('Choose a different master password.');
-  masterUpdateState.newPassword = nextPassword;
-  masterNewPasswordEl.value = '';
-  masterNewPasswordConfirmEl.value = '';
-  masterChecklistPersonalEl.checked = false;
-  masterChecklistUniqueEl.checked = false;
-  masterChecklistSafeEl.checked = false;
-  await advanceFlow('checklist', {}, operation);
-  showScreen('master-password-checklist');
-}
-
-async function commitMasterPasswordUpdate(operation: number): Promise<void> {
-  if (!masterUpdateState?.newPassword) throw new Error('Verify the current master password and choose a new password again.');
-  if (!masterChecklistPersonalEl.checked || !masterChecklistUniqueEl.checked || !masterChecklistSafeEl.checked) {
-    throw new Error('Complete each checklist item before updating the master password.');
-  }
-  const newMasterPassword = masterUpdateState.newPassword;
-  await passwordUpdateDirect(masterUpdateState.currentPassword, newMasterPassword);
+  assertOperationActive(operation);
+  await passwordUpdateDirect(currentPassword, newMasterPassword);
   await clearSession();
   await unlockWithMasterPassword(newMasterPassword);
   await markSessionUsed();
   if (currentFlow) await clearFlowSession(currentFlow.flowId);
   currentFlow = undefined;
-  masterUpdateState = undefined;
   if (operation !== operationVersion) return;
   showScreen('master-password-success');
+}
+
+function updateMasterPasswordControls(): void {
+  const longEnough = meetsMasterPasswordLength(masterNewPasswordEl.value);
+  const matches = Boolean(masterNewPasswordConfirmEl.value) && masterNewPasswordEl.value === masterNewPasswordConfirmEl.value;
+  masterPasswordRequirementEl.className = `master-password-requirement ${longEnough ? 'valid' : 'invalid'}`;
+  masterPasswordRequirementEl.querySelector('img')?.setAttribute('src', `/assets/upspa-update/status-${longEnough ? 'valid' : 'invalid'}.svg`);
+  masterConfirmValidationEl.textContent = masterNewPasswordConfirmEl.value ? (matches ? 'Passwords match' : 'Passwords do not match') : 'Re-enter your new master password.';
+  masterConfirmValidationEl.className = `field-validation ${masterNewPasswordConfirmEl.value ? (matches ? 'valid' : 'invalid') : 'field-hint'}`;
+  const ready = Boolean(masterCurrentPasswordEl.value) && longEnough && matches && masterChecklistSafeEl.checked;
+  verifyMasterPasswordButton.querySelector('img')?.setAttribute('src', `/assets/upspa-update/arrow-${ready ? 'active' : 'inactive'}.svg`);
 }
 
 async function cancelCurrentFlow(): Promise<void> {
   const flow = currentFlow;
   const flowId = flow?.flowId;
   currentFlow = undefined;
-  masterUpdateState = undefined;
   masterAuthPasswordEl.value = '';
   siteDetailsMasterPasswordEl.value = '';
   settingsMasterPasswordEl.value = '';
@@ -1191,8 +1226,6 @@ async function cancelCurrentFlow(): Promise<void> {
   masterCurrentPasswordEl.value = '';
   masterNewPasswordEl.value = '';
   masterNewPasswordConfirmEl.value = '';
-  masterChecklistPersonalEl.checked = false;
-  masterChecklistUniqueEl.checked = false;
   masterChecklistSafeEl.checked = false;
   if (flow?.kind === 'website-signup') {
     await clearPendingRegistrationSession(flow.flowId);
@@ -1284,9 +1317,9 @@ async function restoreOrRoute(): Promise<void> {
   if (restored.accountId) siteAccountIdEl.value = restored.accountId;
   await emit({ type: 'FLOW_RESTORED', source: 'popup', flowId: restored.flowId, kind: restored.kind, stage: restored.stage });
   if (restored.kind === 'master-password-update') {
-    masterUpdateState = undefined;
     masterCurrentPasswordEl.value = '';
-    masterCurrentPasswordFieldEl.classList.toggle('hidden', Boolean(transientMasterPassword));
+    masterCurrentPasswordFieldEl.classList.remove('hidden');
+    updateMasterPasswordControls();
     showScreen('master-password-current');
     setStatus(transientMasterPassword
       ? 'The extension session is unlocked. Verify and continue to choose a new master password.'
@@ -1312,7 +1345,12 @@ async function restoreOrRoute(): Promise<void> {
     // corrected flow has no website submission or confirmation stage.
     await clearPendingSecretUpdateSession();
     await clearCredentialContinuation(restored.flowId);
-    showSettings('website-password-update');
+    if (restored.stage === 'summary') {
+      populateUpdateAccount(secretSummaryLogoEl, secretSummarySiteEl, secretSummaryEmailEl);
+      showScreen('secret-update-summary');
+    } else {
+      showSettings('website-password-update');
+    }
     return;
   }
   if (restored.kind === 'website-signin' && restored.accountId) {
@@ -1471,6 +1509,12 @@ byId<HTMLButtonElement>('detailsCancel').addEventListener('click', () => void re
 byId<HTMLButtonElement>('authenticate').addEventListener('click', () => void run(handleAuthenticate));
 byId<HTMLButtonElement>('masterAuthAddAccount').addEventListener('click', () => void requestCancellation().then(() => showScreen('add-account-choice')));
 byId<HTMLButtonElement>('masterAuthCancel').addEventListener('click', () => void requestCancellation());
+byId<HTMLButtonElement>('beginSecretUpdate').addEventListener('click', () => void run(async (operation) => {
+  await advanceFlow('password-settings', {}, operation);
+  showSettings('website-password-update');
+}));
+byId<HTMLButtonElement>('secretSummaryContinue').addEventListener('click', () => byId<HTMLButtonElement>('beginSecretUpdate').click());
+byId<HTMLButtonElement>('secretSummaryCancel').addEventListener('click', () => void requestCancellation());
 settingsSubmitButton.addEventListener('click', () => void run(async (operation) => {
   if (currentFlow?.kind === 'website-password-update') await prepareWebsitePasswordUpdate(operation);
   else if (currentFlow?.kind === 'import-existing-account') await importExistingAccount(operation);
@@ -1492,11 +1536,28 @@ byId<HTMLButtonElement>('cancelOperation').addEventListener('click', () => void 
 byId<HTMLButtonElement>('successDone').addEventListener('click', () => activeSite ? renderDashboard() : showScreen('unsupported'));
 byId<HTMLButtonElement>('verifyMasterPassword').addEventListener('click', () => void run(verifyMasterPassword));
 byId<HTMLButtonElement>('masterUpdateCancel').addEventListener('click', () => void requestCancellation());
-byId<HTMLButtonElement>('masterNewContinue').addEventListener('click', () => void run(continueMasterPasswordUpdate));
-byId<HTMLButtonElement>('masterUpdateCommit').addEventListener('click', () => void run(commitMasterPasswordUpdate));
-byId<HTMLButtonElement>('masterChecklistBack').addEventListener('click', () => showScreen('master-password-new'));
-byId<HTMLButtonElement>('masterNewCancel').addEventListener('click', () => void requestCancellation());
-byId<HTMLButtonElement>('masterChecklistCancel').addEventListener('click', () => void requestCancellation());
+for (const input of [masterCurrentPasswordEl, masterNewPasswordEl, masterNewPasswordConfirmEl, masterChecklistSafeEl]) {
+  input.addEventListener('input', updateMasterPasswordControls);
+  input.addEventListener('change', updateMasterPasswordControls);
+}
+byId<HTMLButtonElement>('generateMasterPassword').addEventListener('click', () => {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_=';
+  const values = new Uint32Array(18);
+  crypto.getRandomValues(values);
+  const generated = Array.from(values, (value) => alphabet[value % alphabet.length]).join('');
+  masterNewPasswordEl.value = generated;
+  masterNewPasswordConfirmEl.value = generated;
+  updateMasterPasswordControls();
+});
+for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-password-target]'))) {
+  button.addEventListener('click', () => {
+    const input = byId<HTMLInputElement>(button.dataset.passwordTarget || '');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
+    button.querySelector('img')?.setAttribute('src', `/assets/upspa-update/eye-${show ? 'visible' : 'hidden'}.svg`);
+  });
+}
 byId<HTMLButtonElement>('masterSuccessDone').addEventListener('click', () => activeSite ? renderDashboard() : showScreen('unsupported'));
 byId<HTMLButtonElement>('lockSession').addEventListener('click', () => void run(async () => {
   await cancelCurrentFlow();

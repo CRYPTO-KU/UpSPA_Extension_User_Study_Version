@@ -26,12 +26,11 @@ export type PrototypeScreen =
   | 'add-account-choice'
   | 'master-auth'
   | 'site-account-details'
+  | 'secret-update-summary'
   | 'site-password-settings'
   | 'waiting-confirmation'
   | 'operation-success'
   | 'master-password-current'
-  | 'master-password-new'
-  | 'master-password-checklist'
   | 'master-password-success'
   | 'error';
 

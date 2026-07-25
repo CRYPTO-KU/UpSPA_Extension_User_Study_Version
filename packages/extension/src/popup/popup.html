@@ -108,11 +108,44 @@
         <button id="detailsCancel" class="text-button" type="button" data-cancel-action="true">Cancel</button>
       </section>
 
+      <section id="screen-secret-update-summary" class="screen hidden update-summary-screen">
+        <header class="sidebar-header update-summary-header">
+          <img class="figma-header-icon" src="/assets/upspa-update/secret-header.svg" alt="" />
+          <div>
+            <h2>Your passwords</h2>
+            <p>Check the account’s details</p>
+          </div>
+        </header>
+        <div class="figma-account-card">
+          <div class="figma-account-brand">
+            <span id="secretSummaryLogo" class="figma-account-logo" aria-hidden="true">U</span>
+            <strong id="secretSummarySite">Website</strong>
+          </div>
+          <dl class="figma-account-details">
+            <dt>Email</dt><dd id="secretSummaryEmail">account@example.com</dd>
+            <dt>Password</dt><dd class="masked-account-password">•••••••••••••••• <img src="/assets/upspa-update/eye-hidden.svg" alt="" /></dd>
+            <dt>Status</dt><dd>Low Priority</dd>
+          </dl>
+        </div>
+        <button id="beginSecretUpdate" class="text-button figma-update-link" type="button">Update account password</button>
+        <button id="secretSummaryContinue" class="flow-arrow figma-corner-action" type="button" aria-label="Update account password">
+          <img src="/assets/upspa-update/arrow-active.svg" alt="" />
+        </button>
+        <button id="secretSummaryCancel" class="text-button figma-secondary-link" type="button" data-cancel-action="true">Back to accounts</button>
+      </section>
+
       <section id="screen-site-password-settings" class="screen hidden">
-        <header class="auth-header">
+        <header class="auth-header update-form-header">
           <h2 id="settingsTitle">Password settings</h2>
           <p id="settingsDescription"></p>
         </header>
+        <div id="updateAccountCard" class="compact-update-account hidden">
+          <div class="compact-update-brand">
+            <span id="updateAccountLogo" class="compact-update-logo" aria-hidden="true">U</span>
+            <strong id="updateAccountSite">Website</strong>
+          </div>
+          <strong id="updateAccountEmail" class="compact-update-email">account@example.com</strong>
+        </div>
         <div id="policyCard" class="policy-card">
           <div class="policy-grid hidden" aria-hidden="true">
             <label>Min<input id="policyMinLen" type="number" min="1" /></label>
@@ -127,8 +160,8 @@
           <label class="hidden">Forbidden strings<input id="policyForbidden" /></label>
           <p id="policyEvidence" class="small"></p>
         </div>
-        <label id="settingsMasterField" class="field">Master password<div class="input-box"><input id="settingsMasterPassword" type="password" autocomplete="current-password" /></div></label>
-        <label id="existingPasswordField" class="field hidden">Current website password<div class="input-box"><input id="existingWebsitePassword" type="password" autocomplete="current-password" /></div></label>
+        <label id="settingsMasterField" class="field update-master-field">Master Password<div class="input-box password-input-box"><input id="settingsMasterPassword" type="password" autocomplete="current-password" /><button class="password-visibility" type="button" data-password-target="settingsMasterPassword" aria-label="Show master password"><img src="/assets/upspa-update/eye-hidden.svg" alt="" /></button></div><span id="settingsMasterValidation" class="field-validation hidden"></span></label>
+        <label id="existingPasswordField" class="field update-current-field hidden">Current Password<div class="input-box password-input-box"><input id="existingWebsitePassword" type="password" autocomplete="current-password" /><button class="password-visibility" type="button" data-password-target="existingWebsitePassword" aria-label="Show current password"><img src="/assets/upspa-update/eye-hidden.svg" alt="" /></button></div><span id="existingPasswordValidation" class="field-validation hidden"></span></label>
         <label id="candidateField" class="field hidden">Generated website password<div class="input-box"><input id="candidatePassword" type="password" readonly /></div></label>
         <button id="settingsSubmit" class="primary-button" type="button">Continue</button>
         <button id="generateCandidate" class="secondary-button" type="button">Use a different password</button>
@@ -153,43 +186,35 @@
           <p id="successDescription"></p>
         </header>
         <div class="success-illustration"><span class="checkmark large" aria-hidden="true"></span></div>
+        <div id="secretUpdateSuccessCard" class="figma-account-card secret-success-card hidden">
+          <div class="figma-account-brand">
+            <span id="secretSuccessLogo" class="figma-account-logo" aria-hidden="true">U</span>
+            <strong id="secretSuccessSite">Website</strong>
+          </div>
+          <dl class="figma-account-details">
+            <dt>Email</dt><dd id="secretSuccessEmail">account@example.com</dd>
+            <dt>Password</dt><dd class="masked-account-password">•••••••••••••••• <img src="/assets/upspa-update/eye-hidden.svg" alt="" /></dd>
+            <dt>Status</dt><dd>Low Priority</dd>
+          </dl>
+        </div>
         <button id="successDone" class="primary-button" type="button">Done</button>
       </section>
 
-      <section id="screen-master-password-current" class="screen hidden">
-        <header class="auth-header">
-          <h2>Update Master Password</h2>
-          <p>Verify your current master password first.</p>
+      <section id="screen-master-password-current" class="screen hidden master-update-screen" data-figma-node="349:1905">
+        <header class="master-update-header">
+          <img class="figma-header-icon" src="/assets/upspa-update/master-update.svg" alt="" />
+          <div>
+            <h2>Change master password</h2>
+            <p>Choose a new master password for your account.</p>
+          </div>
         </header>
-        <label id="masterCurrentPasswordField" class="field">Current master password<div class="input-box"><input id="masterCurrentPassword" type="password" autocomplete="current-password" /></div></label>
-        <button id="verifyMasterPassword" class="primary-button" type="button">Verify</button>
-        <button id="masterUpdateCancel" class="text-button" type="button" data-cancel-action="true">Cancel</button>
-      </section>
-
-      <section id="screen-master-password-new" class="screen hidden">
-        <header class="auth-header">
-          <h2>Create a new master password</h2>
-          <p>Choose a password that is not used on any website.</p>
-        </header>
-        <label class="field">New master password<div class="input-box"><input id="masterNewPassword" type="password" autocomplete="new-password" /></div></label>
-        <label class="field">Confirm new master password<div class="input-box"><input id="masterNewPasswordConfirm" type="password" autocomplete="new-password" /></div></label>
-        <button id="masterNewContinue" class="primary-button" type="button">Continue</button>
-        <button id="masterNewCancel" class="text-button" type="button" data-cancel-action="true">Cancel</button>
-      </section>
-
-      <section id="screen-master-password-checklist" class="screen hidden">
-        <header class="auth-header">
-          <h2>Before you continue</h2>
-          <p>Review this quick personal-information checklist.</p>
-        </header>
-        <div class="settings-list">
-          <label class="check"><input id="masterChecklistPersonal" type="checkbox" />Does not include my name or email</label>
-          <label class="check"><input id="masterChecklistUnique" type="checkbox" />Not reused on a website</label>
-          <label class="check"><input id="masterChecklistSafe" type="checkbox" />I can keep it private</label>
-        </div>
-        <button id="masterUpdateCommit" class="primary-button" type="button">Update Master Password</button>
-        <button id="masterChecklistBack" class="text-button" type="button">Revise password</button>
-        <button id="masterChecklistCancel" class="text-button" type="button" data-cancel-action="true">Cancel</button>
+        <label id="masterCurrentPasswordField" class="field master-update-current">Current Master Password<div class="input-box password-input-box"><input id="masterCurrentPassword" type="password" autocomplete="current-password" /><button class="password-visibility" type="button" data-password-target="masterCurrentPassword" aria-label="Show current master password"><img src="/assets/upspa-update/eye-hidden.svg" alt="" /></button></div><span id="masterCurrentValidation" class="field-validation field-hint">Enter your existing master password</span></label>
+        <label class="field master-update-new"><span class="master-label-row"><span>New Master Password</span><button id="generateMasterPassword" class="inline-link" type="button">Use auto-generated password</button></span><div class="input-box password-input-box"><input id="masterNewPassword" type="password" autocomplete="new-password" /><button class="password-visibility" type="button" data-password-target="masterNewPassword" aria-label="Show new master password"><img src="/assets/upspa-update/eye-hidden.svg" alt="" /></button></div></label>
+        <div id="masterPasswordRequirement" class="master-password-requirement invalid"><img src="/assets/upspa-update/status-invalid.svg" alt="" /><span>At least 6 characters long</span></div>
+        <label class="field master-update-confirm">Confirm New Master Password<div class="input-box password-input-box"><input id="masterNewPasswordConfirm" type="password" autocomplete="new-password" /><button class="password-visibility" type="button" data-password-target="masterNewPasswordConfirm" aria-label="Show confirmed master password"><img src="/assets/upspa-update/eye-hidden.svg" alt="" /></button></div><span id="masterConfirmValidation" class="field-validation field-hint">Re-enter your new master password.</span></label>
+        <label class="master-memorized"><input id="masterChecklistSafe" type="checkbox" /><span class="figma-checkbox" aria-hidden="true"></span><span>I have memorized my new master password</span></label>
+        <button id="verifyMasterPassword" class="flow-arrow figma-corner-action" type="button" aria-label="Update master password"><img src="/assets/upspa-update/arrow-inactive.svg" alt="" /></button>
+        <button id="masterUpdateCancel" class="text-button figma-secondary-link" type="button" data-cancel-action="true">Cancel</button>
       </section>
 
       <section id="screen-master-password-success" class="screen hidden">

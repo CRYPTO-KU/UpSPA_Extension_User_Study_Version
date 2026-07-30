@@ -821,15 +821,6 @@ const REGISTRATION_USERNAME_RULES = {
     max: 32,
     lowercase: true,
   },
-  twitch: {
-    separator: '_',
-    disallowed: /[^a-zA-Z0-9_]+/g,
-    repeated: /_+/g,
-    edges: /^_+|_+$/g,
-    min: 4,
-    max: 25,
-    lowercase: true,
-  },
   steam: {
     separator: '_',
     disallowed: /[^a-zA-Z0-9_]+/g,

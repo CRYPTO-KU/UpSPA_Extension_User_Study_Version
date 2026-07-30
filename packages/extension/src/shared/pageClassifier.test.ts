@@ -12,7 +12,7 @@ describe('hardcoded page classification', () => {
   it('does not use saved-account state to classify a page', () => {
     expect(classifyPage('https://accounts.google.com/signin/v2/identifier').kind).toBe('login');
     expect(classifyPage('https://account.proton.me/start').kind).toBe('sign-up');
-    expect(classifyPage('https://app.notion.com/login').kind).toBe('login');
+    expect(classifyPage('https://www.overleaf.com/login').kind).toBe('login');
     expect(classifyPage('https://wordpress.com/setup/onboarding/user').kind).toBe('sign-up');
     expect(classifyPage('https://example.invalid/login').kind).toBe('unsupported');
   });
@@ -33,8 +33,26 @@ describe('hardcoded page classification', () => {
     expect(classifyPage('https://auth.services.adobe.com/en_US/deeplink.html#/register').kind).toBe('sign-up');
     expect(classifyPage('https://auth.services.adobe.com/en_US/deeplink.html#/signin').kind).toBe('login');
     expect(classifyPage('https://account.adobe.com/').kind).toBe('auth-choice');
-    expect(classifyPage('https://www.airbnb.com/signup_login').kind).toBe('auth-choice');
     expect(classifyPage('https://www.quora.com/some-topic').kind).toBe('dashboard');
+  });
+
+  it('does not classify removed or partially working sites as supported', () => {
+    for (const url of [
+      'https://login.live.com/',
+      'https://slack.com/signin',
+      'https://app.notion.com/login',
+      'https://www.figma.com/login',
+      'https://www.canva.com/login/',
+      'https://www.tiktok.com/login',
+      'https://www.twitch.tv/login',
+      'https://www.pinterest.com/login/',
+      'https://login.yahoo.com/',
+      'https://account.booking.com/sign-in',
+      'https://www.airbnb.com/signup_login',
+      'https://account.uber.com/',
+    ]) {
+      expect(classifyPage(url).kind, url).toBe('unsupported');
+    }
   });
 
   it('uses a known visible form as fresher evidence than a supported static route', () => {

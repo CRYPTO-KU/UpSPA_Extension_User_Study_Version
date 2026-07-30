@@ -190,7 +190,7 @@ export function startPrototypeFormWatcher(options: PrototypeFormWatcherOptions):
         url: location.href,
         origin,
         host,
-        reason: 'Not in the 40-site prototype registry.',
+        reason: 'Not in the 28-site validated study registry.',
       }));
       return;
     }

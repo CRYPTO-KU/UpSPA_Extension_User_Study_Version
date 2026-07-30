@@ -14,7 +14,7 @@ The study build keeps the real Rust/WASM protocol and extension flow, but defaul
 | Intended use | Controlled Chrome/Chromium usability sessions |
 | Default storage | One local prototype SP in `chrome.storage.local` |
 | Threshold | `1-of-1` |
-| Website scope | 40 curated study-site definitions |
+| Website scope | 28 validated study-site definitions |
 | Page selection | Hardcoded routes first; form detection as fallback |
 | Form submission | Never automatic; the participant submits |
 | Registration commit | Only after explicit participant confirmation |
@@ -45,7 +45,7 @@ These are usability-study decisions, not security claims.
 ## Features included
 
 - Extension-owned first-run setup and local SP provisioning.
-- Site-aware dashboard for a curated 40-site registry.
+- Site-aware dashboard for a curated 28-site registry.
 - Saved-account picker with multiple accounts per website.
 - Sign-in flow with multi-step page continuation.
 - New-account registration with deterministic policy-compatible passwords.
@@ -255,7 +255,7 @@ The complete facilitator and reset checklist is in [User-study guide](docs/USER_
 
 ## Supported websites
 
-The current registry contains 40 definitions. It includes login, sign-up, password-change routes, difficulty labels, field hints, and policy notes.
+The current registry contains 28 validated definitions. It includes login, sign-up, password-change routes, difficulty labels, field hints, and policy notes.
 
 The source of truth is [`supportedSites.ts`](packages/extension/src/shared/supportedSites.ts). A human-readable inventory is in [Supported study sites](docs/SUPPORTED_SITES.md).
 
@@ -279,13 +279,13 @@ Website UIs, routes, CAPTCHA behavior, authentication methods, and password rule
 | `pnpm format:check` | Verify Rust formatting |
 | `pnpm lint:rust` | Run Clippy for workspace libraries/binaries |
 
-`pnpm demo:site` is not part of the curated 40-site participant workflow. It remains as an engineering fixture for distributed/protocol work.
+`pnpm demo:site` is not part of the curated 28-site participant workflow. It remains as an engineering fixture for distributed/protocol work.
 
 ## Test coverage and validation
 
 The repository includes:
 
-- Extension tests for the 40-site registry, route classification, Manifest V3 scope, setup state, local SP behavior, event dispatch, multi-step continuation, protected pending state, and the relaxed flow orchestration.
+- Extension tests for the 28-site registry, route classification, Manifest V3 scope, setup state, local SP behavior, event dispatch, multi-step continuation, protected pending state, and the relaxed flow orchestration.
 - `upspa-js` unit tests for encoding and client behavior.
 - Rust integration/vector tests for the protocol core.
 - Go unit, contract, and optional Docker-backed integration tests for the distributed SP.

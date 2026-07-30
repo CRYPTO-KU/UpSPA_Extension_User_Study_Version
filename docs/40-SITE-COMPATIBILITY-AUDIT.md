@@ -1,5 +1,7 @@
 # 40-site browser compatibility audit
 
+> Historical audit: this document records the original 40-site candidate registry. The active user-study build now contains only the 28 sites validated by tester feedback; see [Supported study sites](SUPPORTED_SITES.md).
+
 Audit date: 2026-07-20
 
 This is a read-only, no-submit structural audit of the relaxed UpSPA user-study extension against the current 40-provider registry. No credential was typed into a live website, no form was submitted, no account was created, and no CAPTCHA or authentication challenge was completed.

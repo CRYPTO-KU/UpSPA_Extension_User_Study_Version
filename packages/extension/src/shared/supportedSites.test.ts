@@ -5,7 +5,6 @@ describe('supported prototype sites', () => {
   it('matches hostnames and subdomains in the curated registry', () => {
     expect(getSupportedSiteForUrl('https://www.github.com/login')?.id).toBe('github');
     expect(getSupportedSiteForUrl('https://accounts.google.com/signin')?.id).toBe('google');
-    expect(getSupportedSiteForUrl('https://app.notion.com/login')?.id).toBe('notion');
     expect(getSupportedSiteForUrl('https://www.overleaf.com/login')?.id).toBe('overleaf');
     expect(getSupportedSiteForUrl('https://giris.turkiye.gov.tr/Giris/gir')?.id).toBe('edevlet');
   });
@@ -21,8 +20,8 @@ describe('supported prototype sites', () => {
     expect(hostnameMatches('evilgithub.com', 'github.com')).toBe(false);
   });
 
-  it('hardcodes routes for all 40 sites and disables sign-up continuation for existing-only providers', () => {
-    expect(SUPPORTED_PROTOTYPE_SITES).toHaveLength(40);
+  it('hardcodes routes for all 28 validated sites and disables sign-up continuation for existing-only providers', () => {
+    expect(SUPPORTED_PROTOTYPE_SITES).toHaveLength(28);
     for (const site of SUPPORTED_PROTOTYPE_SITES) {
       expect(new URL(site.loginUrl).protocol).toBe('https:');
       expect(new URL(site.signupUrl).protocol).toBe('https:');
@@ -56,9 +55,7 @@ describe('supported prototype sites', () => {
       expect(credentialUrl.hash, site.id).toBe('');
       expect(getSupportedSiteForUrl(site.credentialOrigin)?.id, site.id).toBe(site.id);
 
-      const expectedOrigin = site.id === 'uber'
-        ? 'https://auth.uber.com'
-        : new URL(site.loginUrl).origin;
+      const expectedOrigin = new URL(site.loginUrl).origin;
       expect(site.credentialOrigin, site.id).toBe(expectedOrigin);
     }
   });
@@ -68,17 +65,13 @@ describe('supported prototype sites', () => {
       ['amazon', 'https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F'],
       ['box', 'https://account.box.com/signup/n/personal?tc=annual'],
       ['box', 'https://account.box.com/signup/personal?tc=annual'],
-      ['uber', 'https://account.uber.com/'],
       ['apple', 'https://idmsa.apple.com/appleauth/auth/signin'],
-      ['microsoft', 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'],
-      ['microsoft', 'https://signup.live.com/signup'],
       ['overleaf', 'https://www.overleaf.com/register'],
       ['edevlet', 'https://giris.turkiye.gov.tr/Giris/e-Devlet-Sifresi'],
       ['n11', 'https://www.n11.com/giris-yap'],
       ['biletinial', 'https://biletinial.com/tr-tr/WebLogin/Register?lang=tr'],
       ['dr', 'https://www.dr.com.tr/uyeol'],
       ['ebay', 'https://signup.ebay.com/pa/crte'],
-      ['notion', 'https://app.notion.com/login'],
     ] as const;
 
     for (const [siteId, route] of cases) {

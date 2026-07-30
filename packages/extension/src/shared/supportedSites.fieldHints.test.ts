@@ -59,18 +59,12 @@ describe('audited provider field hints', () => {
     expect(firstHintedElement('instagram', 'password')?.id).toBe('login-password');
   });
 
-  it('selects the audited staged identifiers for Amazon and Uber', () => {
+  it('selects the audited staged identifier for Amazon', () => {
     document.body.innerHTML = [
       '<input id="ap_email_login" name="email" type="email" autocomplete="webauthn">',
       '<input id="unrelated-search" name="search" type="search">',
     ].join('');
     expect(firstHintedElement('amazon', 'username')?.id).toBe('ap_email_login');
-
-    document.body.innerHTML = [
-      '<input id="PHONE_NUMBER_or_EMAIL_ADDRESS" name="email" type="email" autocomplete="email webauthn">',
-      '<input id="unrelated-search" name="search" type="search">',
-    ].join('');
-    expect(firstHintedElement('uber', 'username')?.id).toBe('PHONE_NUMBER_or_EMAIL_ADDRESS');
   });
 
   it('selects eBay sign-up email/password without treating name fields as account IDs', () => {
@@ -143,18 +137,6 @@ describe('audited provider field hints', () => {
         passwordId: 'dropbox-pass',
       },
       {
-        siteId: 'notion',
-        html: '<input id="notion-email" type="email" autocomplete="email"><input id="notion-pass" type="password" autocomplete="current-password">',
-        usernameId: 'notion-email',
-        passwordId: 'notion-pass',
-      },
-      {
-        siteId: 'figma',
-        html: '<input id="email"><input id="current-password" type="password">',
-        usernameId: 'email',
-        passwordId: 'current-password',
-      },
-      {
         siteId: 'spotify',
         html: '<input id="username" autocomplete="username" aria-label="Email">',
         usernameId: 'username',
@@ -169,18 +151,6 @@ describe('audited provider field hints', () => {
         siteId: 'dr',
         html: '<form class="js-form-signin"><input id="email" name="email" type="email"><input id="password" name="password" type="password"></form>',
         usernameId: 'email',
-        passwordId: 'password',
-      },
-      {
-        siteId: 'twitch',
-        html: '<input id="login-username"><input id="password-input" type="password">',
-        usernameId: 'login-username',
-        passwordId: 'password-input',
-      },
-      {
-        siteId: 'yahoo',
-        html: '<input id="username"><input id="password" type="password">',
-        usernameId: 'username',
         passwordId: 'password',
       },
       {
@@ -200,11 +170,6 @@ describe('audited provider field hints', () => {
         html: '<input id="email"><input id="password" type="password">',
         usernameId: 'email',
         passwordId: 'password',
-      },
-      {
-        siteId: 'airbnb',
-        html: '<input id="phone-or-email">',
-        usernameId: 'phone-or-email',
       },
       {
         siteId: 'asana',
@@ -236,18 +201,6 @@ describe('audited provider field hints', () => {
         expect(firstHintedElement(contract.siteId, 'password')?.id, contract.siteId).toBe(contract.passwordId);
       }
     }
-
-    document.body.innerHTML = '<input id="usernameEntry"><input id="signup-email" name="email">';
-    expect(hintedElements('microsoft', 'username').map((element) => element.id)).toEqual([
-      'usernameEntry',
-      'signup-email',
-    ]);
-
-    document.body.innerHTML = '<input id="signup_email"><input id="creator_signup_email">';
-    expect(hintedElements('slack', 'email').map((element) => element.id)).toEqual([
-      'signup_email',
-      'creator_signup_email',
-    ]);
 
     document.body.innerHTML = [
       '<input id="apple-first-name" name="firstName">',
@@ -335,12 +288,6 @@ describe('audited provider field hints', () => {
         emailId: 'discord-email',
       },
       {
-        siteId: 'twitch',
-        html: '<input id="signup-username"><input id="email-input" type="email">',
-        registrationUsernameId: 'signup-username',
-        emailId: 'email-input',
-      },
-      {
         siteId: 'steam',
         html: '<input id="accountname" name="accountname"><input id="email" name="email" type="email"><input id="steam-search" name="term">',
         registrationUsernameId: 'accountname',
@@ -382,33 +329,17 @@ describe('audited provider field hints', () => {
     expect(hintedElements('box', 'username').map((element) => element.id)).toEqual(['box-email']);
   });
 
-  it('keeps Booking staging and Steam/Pinterest site-search inputs out of provider hints', () => {
-    document.body.innerHTML = [
-      '<input id="username" name="username" type="email" autocomplete="username">',
-      '<input id="hidden-password" name="password" type="password" autocomplete="current-password">',
-    ].join('');
-    expect(firstHintedElement('booking', 'username')?.id).toBe('username');
-    expect(hintedElements('booking', 'password')).toEqual([]);
-
+  it('keeps the Steam site-search input out of provider hints', () => {
     document.body.innerHTML = [
       '<input id="steam-search" name="term" autocomplete="off">',
       '<input id="steam-email" name="email" type="email">',
     ].join('');
     expect(firstHintedElement('steam', 'username')?.id).toBe('steam-email');
     expect(hintedElements('steam', 'username').map((element) => element.id)).not.toContain('steam-search');
-
-    document.body.innerHTML = [
-      '<input id="searchBoxInput" name="search-input">',
-      '<input id="email" name="id" type="email" autocomplete="email">',
-      '<input id="password" name="password" type="password" autocomplete="new-password">',
-    ].join('');
-    expect(firstHintedElement('pinterest', 'username')?.id).toBe('email');
-    expect(firstHintedElement('pinterest', 'newPassword')?.id).toBe('password');
-    expect(hintedElements('pinterest', 'username').map((element) => element.id)).not.toContain('searchBoxInput');
   });
 
   it('does not introduce broad selectors that opt arbitrary search inputs into autofill', () => {
-    const audited = ['instagram', 'amazon', 'ebay', 'uber', 'booking', 'steam', 'pinterest', 'box'];
+    const audited = ['instagram', 'amazon', 'ebay', 'steam', 'box'];
     for (const siteId of audited) {
       for (const selector of site(siteId).fieldHints?.username ?? []) {
         if (/^input\[type=["']?search/i.test(selector)) {

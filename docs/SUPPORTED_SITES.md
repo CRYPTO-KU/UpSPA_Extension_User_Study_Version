@@ -1,13 +1,12 @@
 # Supported study sites
 
-The relaxed prototype contains 40 curated site definitions. Each definition includes hostnames, login/sign-up/password-change routes, difficulty, a password-policy source/note, and optional field hints.
+The relaxed prototype contains 28 validated site definitions. Sites reported as partially working, seriously broken, not working, or untestable in the study feedback have been removed. Each remaining definition includes hostnames, login/sign-up/password-change routes, difficulty, a password-policy source/note, and optional field hints.
 
 This list is an inventory, not a compatibility guarantee. The executable source of truth is [`packages/extension/src/shared/supportedSites.ts`](../packages/extension/src/shared/supportedSites.ts).
 
 | ID | Site | Preflight difficulty |
 |---|---|---|
 | `google` | Google / Gmail | hard |
-| `microsoft` | Microsoft / Outlook | hard |
 | `apple` | Apple Account / iCloud | hard |
 | `facebook` | Facebook | hard |
 | `instagram` | Instagram | hard |
@@ -19,32 +18,21 @@ This list is an inventory, not a compatibility guarantee. The executable source 
 | `stackoverflow` | Stack Overflow | medium |
 | `reddit` | Reddit | medium |
 | `discord` | Discord | medium |
-| `slack` | Slack | medium |
 | `zoom` | Zoom | medium |
 | `dropbox` | Dropbox | medium |
 | `box` | Box | medium |
-| `notion` | Notion | medium |
-| `figma` | Figma | medium |
-| `canva` | Canva | medium |
 | `adobe` | Adobe | medium |
 | `spotify` | Spotify | easy |
 | `netflix` | Netflix | medium |
 | `amazon` | Amazon | hard |
 | `ebay` | eBay | medium |
 | `dr` | D&R | easy |
-| `tiktok` | TikTok | hard |
-| `twitch` | Twitch | medium |
-| `pinterest` | Pinterest | medium |
-| `yahoo` | Yahoo Mail | hard |
 | `proton` | Proton Mail | medium |
 | `wordpress` | WordPress.com | easy |
 | `edevlet` | Turkey e-Devlet | hard (detection-only) |
 | `quora` | Quora | medium |
 | `steam` | Steam | medium |
 | `epicgames` | Epic Games | medium |
-| `booking` | Booking.com | medium |
-| `airbnb` | Airbnb | hard |
-| `uber` | Uber | hard |
 | `asana` | Asana | medium |
 
 ## Difficulty meaning

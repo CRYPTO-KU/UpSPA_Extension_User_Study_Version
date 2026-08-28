@@ -2,9 +2,9 @@ name: Swift UniFFI Parity Test
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ '**' ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ '**' ]
   workflow_dispatch:
 
 jobs:
@@ -16,23 +16,192 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin, x86_64-apple-darwin
 
-      - name: Build Rust Library for macOS
+      - name: Build Rust Core and UniFFI Bindings
         run: |
           cargo build --release -p upspa_core_ffi
 
-      - name: Copy native dylib/staticlib for Swift Package
+      - name: Generate Swift Package on Runner
         run: |
-          mkdir -p swift-package/Sources/upspa_core_ffiFFI/lib
-          if [ -f target/release/libupspa_core_ffi.dylib ]; then
-            cp target/release/libupspa_core_ffi.dylib swift-package/Sources/upspa_core_ffiFFI/lib/
-          elif [ -f target/release/libupspa_core_ffi.a ]; then
-            cp target/release/libupspa_core_ffi.a swift-package/Sources/upspa_core_ffiFFI/lib/
+          mkdir -p /tmp/generated_swift
+          LIB_FILE="target/release/libupspa_core_ffi.dylib"
+          if [ ! -f "$LIB_FILE" ]; then
+            LIB_FILE="target/release/libupspa_core_ffi.so"
           fi
+          cargo run --bin uniffi-bindgen -- generate "$LIB_FILE" --library --language swift --out-dir /tmp/generated_swift --no-format
+
+          # 2. Construct clean Swift Package structure in ephemeral directory
+          mkdir -p /tmp/swift-pkg/Sources/upspa_core_ffiFFI/include
+          mkdir -p /tmp/swift-pkg/Sources/UpspaCore
+          mkdir -p /tmp/swift-pkg/Tests/UpspaCoreTests
+
+          # 3. Assemble C and Swift targets
+          cp /tmp/generated_swift/upspa_core_ffiFFI.h /tmp/swift-pkg/Sources/upspa_core_ffiFFI/include/
+          cp /tmp/generated_swift/upspa_core_ffiFFI.modulemap /tmp/swift-pkg/Sources/upspa_core_ffiFFI/include/module.modulemap
+          touch /tmp/swift-pkg/Sources/upspa_core_ffiFFI/empty.c
+          cp /tmp/generated_swift/upspa_core_ffi.swift /tmp/swift-pkg/Sources/UpspaCore/
+
+          # 4. Copy test vectors
+          cp rust-ffi-evidence/01-golden-vectors.json /tmp/swift-pkg/Tests/UpspaCoreTests/
+
+          # 5. Write SPM Manifest
+          cat << 'EOF' > /tmp/swift-pkg/Package.swift
+          // swift-tools-version:5.9
+          import PackageDescription
+
+          let package = Package(
+              name: "UpspaCore",
+              platforms: [
+                  .iOS(.v14),
+                  .macOS(.v11)
+              ],
+              products: [
+                  .library(
+                      name: "UpspaCore",
+                      targets: ["UpspaCore"]
+                  )
+              ],
+              targets: [
+                  .target(
+                      name: "upspa_core_ffiFFI",
+                      path: "Sources/upspa_core_ffiFFI",
+                      publicHeadersPath: "include"
+                  ),
+                  .target(
+                      name: "UpspaCore",
+                      dependencies: ["upspa_core_ffiFFI"],
+                      path: "Sources/UpspaCore"
+                  ),
+                  .testTarget(
+                      name: "UpspaCoreTests",
+                      dependencies: ["UpspaCore"],
+                      path: "Tests/UpspaCoreTests",
+                      resources: [
+                          .copy("01-golden-vectors.json")
+                      ]
+                  )
+              ]
+          )
+          EOF
+
+          # 6. Write Swift Parity Test
+          cat << 'EOF' > /tmp/swift-pkg/Tests/UpspaCoreTests/ParityTests.swift
+          import XCTest
+          @testable import UpspaCore
+
+          struct GoldenVectorJson: Decodable {
+              let id: Int
+              let description: String
+              let input: InputJson
+              let output: OutputJson
+
+              struct InputJson: Decodable {
+                  let vinfo: String
+                  let origin: String
+                  let uid: String
+                  let suid: String
+                  let counter: UInt32
+                  let policy: PolicyJson
+              }
+
+              struct PolicyJson: Decodable {
+                  let minLength: UInt32?
+                  let maxLength: UInt32?
+                  let requireLowercase: Bool?
+                  let requireUppercase: Bool?
+                  let requireDigit: Bool?
+                  let requireSpecial: Bool?
+                  let allowedSpecials: String?
+                  let disallowedChars: String?
+                  let pattern: String?
+                  let source: [String]?
+                  let rawText: String?
+                  let forbiddenSubstrings: [String]?
+                  let minLen: UInt32?
+                  let maxLen: UInt32?
+                  let requireUpper: Bool?
+                  let requireLower: Bool?
+                  let requireSymbol: Bool?
+                  let allowedSymbols: String?
+                  let forbidWhitespace: Bool?
+              }
+
+              struct OutputJson: Decodable {
+                  let password: String
+                  let counter: UInt32
+                  let attempt: UInt32
+                  let metadata: MetadataJson
+              }
+
+              struct MetadataJson: Decodable {
+                  let version: UInt32
+                  let algorithm: String
+                  let origin: String
+                  let uid: String
+                  let suid: String
+                  let counter: UInt32
+                  let policyHash: String
+                  let attempt: UInt32
+              }
+          }
+
+          final class ParityTests: XCTestCase {
+              func testGoldenVectorsParity() throws {
+                  let url = Bundle.module.url(forResource: "01-golden-vectors", withExtension: "json") ??
+                            Bundle.main.url(forResource: "01-golden-vectors", withExtension: "json") ??
+                            URL(fileURLWithPath: "/tmp/swift-pkg/Tests/UpspaCoreTests/01-golden-vectors.json")
+
+                  let data = try Data(contentsOf: url)
+                  let vectors = try JSONDecoder().decode([GoldenVectorJson].self, from: data)
+
+                  XCTAssertEqual(vectors.count, 20)
+
+                  for vec in vectors {
+                      let policyInput = PasswordPolicyInput(
+                          minLength: vec.input.policy.minLength,
+                          maxLength: vec.input.policy.maxLength,
+                          requireLowercase: vec.input.policy.requireLowercase,
+                          requireUppercase: vec.input.policy.requireUppercase,
+                          requireDigit: vec.input.policy.requireDigit,
+                          requireSpecial: vec.input.policy.requireSpecial,
+                          allowedSpecials: vec.input.policy.allowedSpecials,
+                          disallowedChars: vec.input.policy.disallowedChars,
+                          pattern: vec.input.policy.pattern,
+                          source: vec.input.policy.source,
+                          rawText: vec.input.policy.rawText,
+                          forbiddenSubstrings: vec.input.policy.forbiddenSubstrings,
+                          minLen: vec.input.policy.minLen,
+                          maxLen: vec.input.policy.maxLen,
+                          requireUpper: vec.input.policy.requireUpper,
+                          requireLower: vec.input.policy.requireLower,
+                          requireSymbol: vec.input.policy.requireSymbol,
+                          allowedSymbols: vec.input.policy.allowedSymbols,
+                          forbidWhitespace: vec.input.policy.forbidWhitespace
+                      )
+
+                      let params = DeterministicPasswordParams(
+                          vinfo: vec.input.vinfo,
+                          origin: vec.input.origin,
+                          uid: vec.input.uid,
+                          suid: vec.input.suid,
+                          counter: vec.input.counter,
+                          policy: policyInput
+                      )
+
+                      let result = try encodePasswordDeterministically(params: params)
+
+                      XCTAssertEqual(result.password, vec.output.password)
+                      XCTAssertEqual(result.counter, vec.output.counter)
+                      XCTAssertEqual(result.attempt, vec.output.attempt)
+                      XCTAssertEqual(result.metadata.policyHash, vec.output.metadata.policyHash)
+                      XCTAssertEqual(result.metadata.algorithm, vec.output.metadata.algorithm)
+                  }
+              }
+          }
+          EOF
 
       - name: Run Swift Package Tests
         run: |
-          cd swift-package
-          swift test -Xlinker -L../target/release -Xlinker -lupspa_core_ffi
+          TARGET_DIR="$(pwd)/target/release"
+          cd /tmp/swift-pkg
+          swift test -Xlinker -L"$TARGET_DIR" -Xlinker -lupspa_core_ffi -Xlinker -rpath -Xlinker "$TARGET_DIR"

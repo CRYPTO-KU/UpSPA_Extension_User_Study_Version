@@ -246,11 +246,7 @@ fn normalize_policy(input: &PasswordPolicyInput) -> Result<CanonicalPolicySchema
         .filter(|s| !s.is_empty())
         .collect();
 
-    let pattern = input
-        .pattern
-        .as_ref()
-        .filter(|s| !s.is_empty())
-        .cloned();
+    let pattern = input.pattern.as_ref().filter(|s| !s.is_empty()).cloned();
 
     Ok(CanonicalPolicySchema {
         version: 1,
@@ -274,9 +270,7 @@ fn canonical_policy_json(input: &PasswordPolicyInput) -> Result<String, FfiError
     normalized.source.sort();
     normalized.forbidden_substrings.sort();
 
-    serde_json::to_string(&normalized).map_err(|e| FfiError::InternalError {
-        msg: e.to_string(),
-    })
+    serde_json::to_string(&normalized).map_err(|e| FfiError::InternalError { msg: e.to_string() })
 }
 
 #[uniffi::export]
@@ -300,7 +294,10 @@ fn required_charsets(policy: &CanonicalPolicySchema) -> Result<Vec<String>, FfiE
         charsets.push(remove_chars(DIGIT, &policy.disallowed_chars));
     }
     if policy.require_special {
-        charsets.push(remove_chars(&policy.allowed_specials, &policy.disallowed_chars));
+        charsets.push(remove_chars(
+            &policy.allowed_specials,
+            &policy.disallowed_chars,
+        ));
     }
 
     if charsets.iter().any(|c| c.is_empty()) {
@@ -353,11 +350,7 @@ fn matches_pattern(password: &str, pattern: Option<&str>) -> bool {
     }
 }
 
-fn password_satisfies_policy(
-    password: &str,
-    policy: &CanonicalPolicySchema,
-    uid: &str,
-) -> bool {
+fn password_satisfies_policy(password: &str, policy: &CanonicalPolicySchema, uid: &str) -> bool {
     let len = password.chars().count() as u32;
     if len < policy.min_length || len > policy.max_length {
         return false;
@@ -418,16 +411,13 @@ fn derive_hkdf_bytes(
         attempt,
         policy: canonical_policy_str,
     };
-    let salt_json = serde_json::to_string(&salt_struct).map_err(|e| FfiError::InternalError {
-        msg: e.to_string(),
-    })?;
+    let salt_json = serde_json::to_string(&salt_struct)
+        .map_err(|e| FfiError::InternalError { msg: e.to_string() })?;
 
     let hk = Hkdf::<Sha256>::new(Some(salt_json.as_bytes()), vinfo_secret);
     let mut okm = Zeroizing::new(vec![0u8; length]);
     hk.expand(b"upspa-password-encoder-v1", &mut okm)
-        .map_err(|e| FfiError::InternalError {
-            msg: e.to_string(),
-        })?;
+        .map_err(|e| FfiError::InternalError { msg: e.to_string() })?;
 
     Ok(okm)
 }
@@ -583,16 +573,25 @@ mod tests {
                 policy: vec.input.policy,
             };
 
-            let res = encode_password_deterministically(params)
-                .unwrap_or_else(|e| panic!("Failed vector {}: {} ({})", vec.id, vec.description, e));
+            let res = encode_password_deterministically(params).unwrap_or_else(|e| {
+                panic!("Failed vector {}: {} ({})", vec.id, vec.description, e)
+            });
 
             assert_eq!(
                 res.password, vec.output.password,
                 "Password mismatch for vector {}: {}",
                 vec.id, vec.description
             );
-            assert_eq!(res.counter, vec.output.counter, "Counter mismatch for vector {}", vec.id);
-            assert_eq!(res.attempt, vec.output.attempt, "Attempt mismatch for vector {}", vec.id);
+            assert_eq!(
+                res.counter, vec.output.counter,
+                "Counter mismatch for vector {}",
+                vec.id
+            );
+            assert_eq!(
+                res.attempt, vec.output.attempt,
+                "Attempt mismatch for vector {}",
+                vec.id
+            );
             assert_eq!(
                 res.metadata.policy_hash, vec.output.metadata.policy_hash,
                 "Policy hash mismatch for vector {}",

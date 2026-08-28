@@ -1,0 +1,38 @@
+name: Swift UniFFI Parity Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-swift-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Build Rust Library for macOS
+        run: |
+          cargo build --release -p upspa_core_ffi
+
+      - name: Copy native dylib/staticlib for Swift Package
+        run: |
+          mkdir -p swift-package/Sources/upspa_core_ffiFFI/lib
+          if [ -f target/release/libupspa_core_ffi.dylib ]; then
+            cp target/release/libupspa_core_ffi.dylib swift-package/Sources/upspa_core_ffiFFI/lib/
+          elif [ -f target/release/libupspa_core_ffi.a ]; then
+            cp target/release/libupspa_core_ffi.a swift-package/Sources/upspa_core_ffiFFI/lib/
+          fi
+
+      - name: Run Swift Package Tests
+        run: |
+          cd swift-package
+          swift test -Xlinker -L../target/release -Xlinker -lupspa_core_ffi

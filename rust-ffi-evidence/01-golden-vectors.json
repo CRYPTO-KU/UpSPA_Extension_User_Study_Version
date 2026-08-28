@@ -1,0 +1,759 @@
+[
+  {
+    "id": 1,
+    "description": "01: Standard default policy, counter 0",
+    "input": {
+      "vinfo": "vinfo-secret-seed-value-12345",
+      "origin": "https://example.com",
+      "uid": "alice@example.com",
+      "suid": "suid-service-1",
+      "counter": 0,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "IJ#05Y*38#EgpMs*4DcT",
+      "counter": 0,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://example.com",
+        "uid": "alice@example.com",
+        "suid": "suid-service-1",
+        "counter": 0,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 2,
+    "description": "02: Standard default policy, counter 1",
+    "input": {
+      "vinfo": "vinfo-secret-seed-value-12345",
+      "origin": "https://example.com",
+      "uid": "alice@example.com",
+      "suid": "suid-service-1",
+      "counter": 1,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "seDL$m5!gUSlFY36*J0H",
+      "counter": 1,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://example.com",
+        "uid": "alice@example.com",
+        "suid": "suid-service-1",
+        "counter": 1,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 3,
+    "description": "03: Standard default policy, counter 100",
+    "input": {
+      "vinfo": "vinfo-secret-seed-value-12345",
+      "origin": "https://example.com",
+      "uid": "alice@example.com",
+      "suid": "suid-service-1",
+      "counter": 100,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "Dv#WGK*7HeoGCg2vfFlg",
+      "counter": 100,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://example.com",
+        "uid": "alice@example.com",
+        "suid": "suid-service-1",
+        "counter": 100,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 4,
+    "description": "04: Unicode characters in all string inputs",
+    "input": {
+      "vinfo": "🔑-vinfo-マスターシークレット-öäüß-éè",
+      "origin": "https://münchen.de/sub",
+      "uid": "ユーザー@例.jp",
+      "suid": "suid-🔑-サービス",
+      "counter": 42,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "aePOAmhU^aOv!GhNjJl4",
+      "counter": 42,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://münchen.de/sub",
+        "uid": "ユーザー@例.jp",
+        "suid": "suid-🔑-サービス",
+        "counter": 42,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 5,
+    "description": "05: Empty string values for uid, suid, origin",
+    "input": {
+      "vinfo": "minimal-secret",
+      "origin": "",
+      "uid": "",
+      "suid": "",
+      "counter": 0,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "Xfpdt5Ds2tsj@*sh0UEe",
+      "counter": 0,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "",
+        "uid": "",
+        "suid": "",
+        "counter": 0,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 6,
+    "description": "06: Long vinfo, uid, origin strings",
+    "input": {
+      "vinfo": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "origin": "https://very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.example.com",
+      "uid": "very-long-user-identifier-1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890@enterprise.org",
+      "suid": "suid-long-abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdef",
+      "counter": 7,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "KRNExJfla4RyBH6444*4",
+      "counter": 7,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.very-long-domain-name-segment.example.com",
+        "uid": "very-long-user-identifier-1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890@enterprise.org",
+        "suid": "suid-long-abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdef",
+        "counter": 7,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 7,
+    "description": "07: Short length policy (min 6, max 8, lower+upper only)",
+    "input": {
+      "vinfo": "vinfo-short-policy",
+      "origin": "https://short.org",
+      "uid": "bob@short.org",
+      "suid": "suid-short",
+      "counter": 2,
+      "policy": {
+        "minLength": 6,
+        "maxLength": 8,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": false,
+        "requireSpecial": false
+      }
+    },
+    "output": {
+      "password": "avVpQ2jh",
+      "counter": 2,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://short.org",
+        "uid": "bob@short.org",
+        "suid": "suid-short",
+        "counter": 2,
+        "policyHash": "pZZg9wGk-Zn_skvf5T6Brm6jFjsXYS6YGAusJUo-CZ0",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 8,
+    "description": "08: Long fixed-length policy (64 chars)",
+    "input": {
+      "vinfo": "vinfo-long-policy-64",
+      "origin": "https://vault.example.net",
+      "uid": "admin@vault.example.net",
+      "suid": "suid-vault",
+      "counter": 5,
+      "policy": {
+        "minLength": 64,
+        "maxLength": 64,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*"
+      }
+    },
+    "output": {
+      "password": "VnHrFhosO0o!dbsiGzu7%^axq0CBgOb16eMv%F@DdTDMWlMhlD1ZAVpxCumoDo9v",
+      "counter": 5,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://vault.example.net",
+        "uid": "admin@vault.example.net",
+        "suid": "suid-vault",
+        "counter": 5,
+        "policyHash": "WG_pnzDnGgczogQVSZ--rvQMzdtOdmNom5gWaIRbrnM",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 9,
+    "description": "09: Digits-only PIN policy (min 6, max 8)",
+    "input": {
+      "vinfo": "vinfo-pin-digits",
+      "origin": "https://bank.example.com",
+      "uid": "pinuser@bank.com",
+      "suid": "suid-pin",
+      "counter": 0,
+      "policy": {
+        "minLength": 6,
+        "maxLength": 8,
+        "requireLowercase": false,
+        "requireUppercase": false,
+        "requireDigit": true,
+        "requireSpecial": false,
+        "disallowedChars": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*"
+      }
+    },
+    "output": {
+      "password": "88331739",
+      "counter": 0,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://bank.example.com",
+        "uid": "pinuser@bank.com",
+        "suid": "suid-pin",
+        "counter": 0,
+        "policyHash": "KfCWJqjRr9ceyVPfy_OkkUEDFQ_kS4B8PxQEX1AG-dg",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 10,
+    "description": "10: Upper and Lower only, no digits, no specials",
+    "input": {
+      "vinfo": "vinfo-alpha-only",
+      "origin": "https://alpha.example.com",
+      "uid": "charlie@alpha.com",
+      "suid": "suid-alpha",
+      "counter": 3,
+      "policy": {
+        "minLength": 16,
+        "maxLength": 20,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": false,
+        "requireSpecial": false,
+        "allowedSpecials": "",
+        "disallowedChars": "0123456789"
+      }
+    },
+    "output": {
+      "password": "SQdigpvGoRLehzHCCRBG",
+      "counter": 3,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://alpha.example.com",
+        "uid": "charlie@alpha.com",
+        "suid": "suid-alpha",
+        "counter": 3,
+        "policyHash": "KMh0RJgr2TYZFMGFGMJ1g5_v1wuzTclaJ3bzHF1wuJ8",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 11,
+    "description": "11: Custom special characters set (_.-+~)",
+    "input": {
+      "vinfo": "vinfo-custom-specials",
+      "origin": "https://custom.example.com",
+      "uid": "dave@custom.com",
+      "suid": "suid-custom",
+      "counter": 12,
+      "policy": {
+        "minLength": 16,
+        "maxLength": 24,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "_.-+~"
+      }
+    },
+    "output": {
+      "password": "ZWWDDLtdV_xwNwdK5-Vm",
+      "counter": 12,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://custom.example.com",
+        "uid": "dave@custom.com",
+        "suid": "suid-custom",
+        "counter": 12,
+        "policyHash": "9mwGwobcCwpBq6AqTidrYuy7cAOlngLar9mhyozQ6OE",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 12,
+    "description": "12: Disallowed confusing characters (iloILO01)",
+    "input": {
+      "vinfo": "vinfo-no-ambiguous",
+      "origin": "https://noambig.example.com",
+      "uid": "eve@noambig.com",
+      "suid": "suid-noambig",
+      "counter": 4,
+      "policy": {
+        "minLength": 18,
+        "maxLength": 22,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "iloILO01"
+      }
+    },
+    "output": {
+      "password": "xKp#8pW&fhj9J2RJ65cv",
+      "counter": 4,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://noambig.example.com",
+        "uid": "eve@noambig.com",
+        "suid": "suid-noambig",
+        "counter": 4,
+        "policyHash": "gKNFBzA_m1wEvSa_5p81kJTvuwdzgbOJVNGRAsbcq0s",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 13,
+    "description": "13: Forbid whitespace flag active",
+    "input": {
+      "vinfo": "vinfo-forbid-whitespace",
+      "origin": "https://nowhitespace.example.com",
+      "uid": "frank@nowhitespace.com",
+      "suid": "suid-nowhitespace",
+      "counter": 8,
+      "policy": {
+        "minLength": 20,
+        "maxLength": 25,
+        "forbidWhitespace": true,
+        "allowedSpecials": "!@#$%^&*"
+      }
+    },
+    "output": {
+      "password": "oUN$N9U^FuyzRLIxE2Mj",
+      "counter": 8,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://nowhitespace.example.com",
+        "uid": "frank@nowhitespace.com",
+        "suid": "suid-nowhitespace",
+        "counter": 8,
+        "policyHash": "6NVYrTsbswzjXjVh5PK3oNPDt6GRX-q_QpGs0LhltSA",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 14,
+    "description": "14: Forbidden substrings rejection test",
+    "input": {
+      "vinfo": "vinfo-forbidden-substrings",
+      "origin": "https://secure.example.com",
+      "uid": "grace@secure.com",
+      "suid": "suid-secure",
+      "counter": 1,
+      "policy": {
+        "minLength": 20,
+        "maxLength": 24,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "forbiddenSubstrings": [
+          "admin",
+          "pass",
+          "root",
+          "upspa"
+        ]
+      }
+    },
+    "output": {
+      "password": "u1cIPbDu@TMR!b7p01qY",
+      "counter": 1,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://secure.example.com",
+        "uid": "grace@secure.com",
+        "suid": "suid-secure",
+        "counter": 1,
+        "policyHash": "hrmuyNvAvejU8bn9Cat3srK-b2QLDdV0YFfxOaka_zw",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 15,
+    "description": "15: UID avoidance (UID is checked as forbidden substring)",
+    "input": {
+      "vinfo": "vinfo-uid-avoidance",
+      "origin": "https://login.service.com",
+      "uid": "SecretAgent",
+      "suid": "suid-agent",
+      "counter": 9,
+      "policy": {
+        "minLength": 16,
+        "maxLength": 20,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$"
+      }
+    },
+    "output": {
+      "password": "1$vJeuMEyYQ8NYRImIio",
+      "counter": 9,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://login.service.com",
+        "uid": "SecretAgent",
+        "suid": "suid-agent",
+        "counter": 9,
+        "policyHash": "imkGyAipa7B4Y6cn6-hdxCdOXAe4UsB9YSkL4dvdeCk",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 16,
+    "description": "16: Regex pattern constraint",
+    "input": {
+      "vinfo": "vinfo-pattern-constraint",
+      "origin": "https://pattern.example.com",
+      "uid": "heidi@pattern.com",
+      "suid": "suid-pattern",
+      "counter": 15,
+      "policy": {
+        "minLength": 20,
+        "maxLength": 20,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": false,
+        "pattern": "^[A-Za-z0-9]+$"
+      }
+    },
+    "output": {
+      "password": "PtXcExlxx7tDDTg9pAm5",
+      "counter": 15,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://pattern.example.com",
+        "uid": "heidi@pattern.com",
+        "suid": "suid-pattern",
+        "counter": 15,
+        "policyHash": "WOsdYFDzn8ueya0m17hhfnR-YYbYQSWHnWCaCKFq-0k",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 17,
+    "description": "17: Legacy parameter field names (minLen, maxLen, requireUpper, etc.)",
+    "input": {
+      "vinfo": "vinfo-legacy-fields",
+      "origin": "https://legacy.example.com",
+      "uid": "ivan@legacy.com",
+      "suid": "suid-legacy",
+      "counter": 33,
+      "policy": {
+        "minLen": 14,
+        "maxLen": 18,
+        "requireUpper": true,
+        "requireLower": true,
+        "requireDigit": true,
+        "requireSymbol": true,
+        "allowedSymbols": "!%?"
+      }
+    },
+    "output": {
+      "password": "K1B1daFNiz3K0mIn%U",
+      "counter": 33,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://legacy.example.com",
+        "uid": "ivan@legacy.com",
+        "suid": "suid-legacy",
+        "counter": 33,
+        "policyHash": "VRodnlxhG1MJAQyWXlQRT2OzFHK0hxhBfAm3-2sUEos",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 18,
+    "description": "18: 32-byte hex-encoded key as vinfo",
+    "input": {
+      "vinfo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "https://hexvinfo.example.org",
+      "uid": "judy@hexvinfo.org",
+      "suid": "suid-hex-32",
+      "counter": 77,
+      "policy": {
+        "version": 1,
+        "minLength": 20,
+        "maxLength": 32,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*",
+        "disallowedChars": "",
+        "source": [
+          "default"
+        ],
+        "forbiddenSubstrings": []
+      }
+    },
+    "output": {
+      "password": "ctxnC#uUUoQb8x0Hm2s9",
+      "counter": 77,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://hexvinfo.example.org",
+        "uid": "judy@hexvinfo.org",
+        "suid": "suid-hex-32",
+        "counter": 77,
+        "policyHash": "xCJb9G-LjtYklrEy3CeixZZ5Y2gk00v6bANuHI-Rpws",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 19,
+    "description": "19: Enterprise complex policy with multiple sources and forbidden words",
+    "input": {
+      "vinfo": "vinfo-enterprise-complex",
+      "origin": "https://corp.intranet.example.com:8443/auth",
+      "uid": "enterprise.user.99@corp.internal",
+      "suid": "suid-enterprise-sso",
+      "counter": 50,
+      "policy": {
+        "minLength": 24,
+        "maxLength": 30,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%&*()-_=+",
+        "disallowedChars": "`~{}[]|\\:;\"'<>,.?/",
+        "source": [
+          "passwordrules",
+          "visible-text"
+        ],
+        "forbiddenSubstrings": [
+          "corp",
+          "enterprise",
+          "password",
+          "welcome"
+        ]
+      }
+    },
+    "output": {
+      "password": "MhFV0m0R=#(-MgtVtK-&Z7bT",
+      "counter": 50,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://corp.intranet.example.com:8443/auth",
+        "uid": "enterprise.user.99@corp.internal",
+        "suid": "suid-enterprise-sso",
+        "counter": 50,
+        "policyHash": "0io5a-t7iHMklSE_re8ykBw_R2WsQd02Y4u3fLOC1bk",
+        "attempt": 0
+      }
+    }
+  },
+  {
+    "id": 20,
+    "description": "20: Maximum allowed length boundary (128 chars)",
+    "input": {
+      "vinfo": "vinfo-max-128-chars",
+      "origin": "https://maxlength.example.com",
+      "uid": "maxlengthuser@example.com",
+      "suid": "suid-maxlength",
+      "counter": 0,
+      "policy": {
+        "minLength": 128,
+        "maxLength": 128,
+        "requireLowercase": true,
+        "requireUppercase": true,
+        "requireDigit": true,
+        "requireSpecial": true,
+        "allowedSpecials": "!@#$%^&*"
+      }
+    },
+    "output": {
+      "password": "aPIKlelqIN&5sm^Xevpy9taxHhE2Nls7SR$!Y!EENzEVjQnROnq7yHAQdlgci2AJDbtmfaBGnWP^R*SBLCo$!GQCJ0QFP*ygDqMFfrxEu8btQuCRV21RvUc65d3kVpLz",
+      "counter": 0,
+      "attempt": 0,
+      "metadata": {
+        "version": 1,
+        "algorithm": "upspa-hkdf-sha256-policy-v1",
+        "origin": "https://maxlength.example.com",
+        "uid": "maxlengthuser@example.com",
+        "suid": "suid-maxlength",
+        "counter": 0,
+        "policyHash": "xmSxVbKNRmc8Sj5c-vk0QbjwmJfutEQW_cAoowcQ-bE",
+        "attempt": 0
+      }
+    }
+  }
+]

@@ -1,22 +1,69 @@
-# Dependencies and generated builds
+# Dependencies and package manager caches
 node_modules/
 **/node_modules/
+.pnpm-store/
+.local-tools/
+
+# Temporary and intermediate generation folders
+bindings/
+cratery/
+jvm-kotlin-parity/
+swift-package/
+
+# Rust compilation targets
 target/
 **/target/
+Cargo.lock.backup
+
+# JavaScript, TypeScript, and WebAssembly builds
 dist/
 **/dist/
 packages/upspa-js/wasm-pkg/
 coverage/
+.nyc_output/
 
-# Local configuration and transient output
+# JVM and Gradle artifacts
+.gradle/
+**/.gradle/
+build/
+**/build/
+
+# Swift Package Manager and Xcode artifacts
+.build/
+**/.build/
+Packages/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcresult
+
+# Compiled dynamic and static native libraries outside build directories
+*.so
+*.dylib
+*.dll
+*.a
+
+# Test output and generated result files
+*-results.txt
+rust-ffi-evidence/*-results.txt
+rust-ffi-evidence/*.txt
+rust-ffi-evidence/05-performance.json
+
+# Local configuration and environment files
 .env
 .env.*
 !.env.example
 .codex/
+
+# Log files and temporary crash dumps
 *.log
 *.tmp
+*.temp
+*.bak
+*~
+*.swp
+*.swo
 
-# Editor and operating-system files
+# Editor and operating system metadata
 .DS_Store
 Thumbs.db
 .idea/

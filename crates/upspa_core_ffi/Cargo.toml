@@ -1,0 +1,37 @@
+[package]
+name = "upspa_core_ffi"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "UpSPA Core UniFFI bindings and portable cryptographic client engine"
+
+[lib]
+crate-type = ["lib", "cdylib", "staticlib"]
+name = "upspa_core_ffi"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[[bin]]
+name = "bench_rust"
+path = "src/bin/bench_rust.rs"
+
+[dependencies]
+upspa-core = { path = "../upspa-core" }
+uniffi = { version = "0.28", features = ["cli"] }
+hkdf = "0.12"
+sha2 = "0.10"
+zeroize = { version = "1.8", features = ["derive"] }
+base64 = "0.21"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+regex = "1.10"
+thiserror = "1.0"
+rand_core = "0.6"
+
+[build-dependencies]
+uniffi = { version = "0.28", features = ["build"] }
+
+[dev-dependencies]
+serde_json = "1.0"
